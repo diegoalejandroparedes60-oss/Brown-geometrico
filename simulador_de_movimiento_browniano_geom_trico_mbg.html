@@ -1,0 +1,1032 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador de Movimiento Browniano Geométrico (MBG)</title>
+    <style>
+        :root {
+            --bg-page: #f8fafc;
+            --bg-card: #ffffff;
+            --bg-subtle: #f1f5f9;
+            --text-main: #0f172a;
+            --text-muted: #475569;
+            --text-light: #64748b;
+            --border-color: #e2e8f0;
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --teal: #0d9488;
+            --amber: #d97706;
+            --rose: #e11d48;
+            --purple: #7c3aed;
+            --radius-lg: 16px;
+            --radius-md: 10px;
+            --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-page);
+            color: var(--text-main);
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+            padding: 16px;
+        }
+
+        .app-container {
+            max-width: 1180px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        /* Cabecera */
+        .header-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 20px 24px;
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .header-info {
+            flex: 1 1 560px;
+        }
+
+        .title-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 6px;
+        }
+
+        .badge {
+            background: linear-gradient(135deg, #2563eb, #0d9488);
+            color: #fff;
+            font-weight: 700;
+            font-size: 0.78rem;
+            padding: 4px 10px;
+            border-radius: 8px;
+            letter-spacing: 0.04em;
+        }
+
+        h1 {
+            font-size: 1.35rem;
+            font-weight: 700;
+            color: var(--text-main);
+            letter-spacing: -0.01em;
+        }
+
+        .intuition-text {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            max-width: 780px;
+        }
+
+        .formula-pill {
+            display: inline-block;
+            margin-top: 8px;
+            padding: 6px 12px;
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 0.85rem;
+            color: var(--text-main);
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: #ffffff;
+            border: none;
+            border-radius: var(--radius-md);
+            padding: 11px 18px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: background-color 0.15s ease, transform 0.1s ease;
+            box-shadow: 0 2px 4px rgba(37, 99, 235, 0.25);
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .btn-primary:active {
+            transform: scale(0.98);
+        }
+
+        /* Layout principal */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 340px;
+            gap: 16px;
+        }
+
+        @media (max-width: 920px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 20px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        /* Contenedor del Canvas */
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .chart-title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        .canvas-wrapper {
+            position: relative;
+            width: 100%;
+            height: 410px;
+            background: #ffffff;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            overflow: hidden;
+        }
+
+        @media (max-width: 600px) {
+            .canvas-wrapper {
+                height: 310px;
+            }
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Leyenda debajo del gráfico */
+        .legend-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px 18px;
+            margin-top: 14px;
+            padding-top: 12px;
+            border-top: 1px solid var(--border-color);
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .legend-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .line-sample {
+            width: 20px;
+            height: 0;
+            display: inline-block;
+        }
+
+        .line-solid-blue { border-top: 3px solid var(--primary); }
+        .line-dash-gray { border-top: 2px dashed #64748b; }
+        .line-dash-teal { border-top: 2.5px dashed var(--teal); }
+        .line-dot-rose { border-top: 2px dotted var(--rose); }
+        .line-dash-purple { border-top: 2.5px dashed var(--purple); }
+
+        /* Panel de métricas compacto en t = T */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-top: 14px;
+        }
+
+        @media (max-width: 640px) {
+            .metrics-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .metric-box {
+            background: var(--bg-subtle);
+            border-radius: var(--radius-md);
+            padding: 10px 12px;
+            text-align: center;
+        }
+
+        .metric-label {
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            color: var(--text-light);
+            font-weight: 600;
+            margin-bottom: 2px;
+        }
+
+        .metric-value {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 0.98rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .val-blue { color: var(--primary); }
+        .val-gray { color: #334155; }
+        .val-teal { color: var(--teal); }
+        .val-rose { color: var(--rose); }
+
+        /* Panel de controles */
+        .controls-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .panel-heading {
+            font-size: 1rem;
+            font-weight: 600;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .reset-link {
+            background: none;
+            border: none;
+            color: var(--text-light);
+            font-size: 0.78rem;
+            cursor: pointer;
+            text-decoration: underline;
+        }
+
+        .reset-link:hover {
+            color: var(--primary);
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .control-label-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.85rem;
+        }
+
+        .control-name {
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        .control-val {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-weight: 700;
+            font-size: 0.85rem;
+            padding: 2px 8px;
+            border-radius: 6px;
+            background: var(--bg-subtle);
+        }
+
+        input[type="range"] {
+            width: 100%;
+            accent-color: var(--primary);
+            cursor: pointer;
+            height: 6px;
+        }
+
+        .control-hint {
+            font-size: 0.75rem;
+            color: var(--text-light);
+        }
+
+        /* Checkboxes estilizados */
+        .toggle-card {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 10px 12px;
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: border-color 0.15s ease;
+        }
+
+        .toggle-card:hover {
+            border-color: #cbd5e1;
+        }
+
+        .toggle-card input[type="checkbox"] {
+            margin-top: 3px;
+            width: 17px;
+            height: 17px;
+            accent-color: var(--primary);
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .toggle-title {
+            font-size: 0.84rem;
+            font-weight: 600;
+            color: var(--text-main);
+            display: block;
+        }
+
+        .toggle-desc {
+            font-size: 0.74rem;
+            color: var(--text-muted);
+            display: block;
+            margin-top: 2px;
+        }
+
+        .info-callout {
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            border-radius: var(--radius-md);
+            padding: 10px 12px;
+            font-size: 0.78rem;
+            color: #1e3a8a;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Cabecera explicativa -->
+        <header class="header-card">
+            <div class="header-info">
+                <div class="title-row">
+                    <span class="badge">MBG</span>
+                    <h1>Simulador de Movimiento Browniano Geométrico</h1>
+                </div>
+                <p class="intuition-text">
+                    <strong>Analogía de una colonia de bacterias:</strong> A diferencia del Browniano aritmético (donde se suman o restan cantidades fijas), aquí las variaciones son <strong>porcentuales y proporcionales al tamaño actual</strong>. Por ello, si la población es grande fluctúa más, y si se acerca a cero las variaciones se encogen sin cruzar jamás por debajo de cero.
+                </p>
+                <div class="formula-pill" id="live-formula">
+                    S(t) = 100 · exp((0.25 − 0.5·0.30²)·t + 0.30·W(t))
+                </div>
+            </div>
+            <div>
+                <button id="btn-regenerate" class="btn-primary" type="button">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 2v6h-6"></path>
+                        <path d="M3 12a9 9 0 0 1 15-6.7L21 8"></path>
+                        <path d="M3 22v-6h6"></path>
+                        <path d="M21 12a9 9 0 0 1-15 6.7L3 16"></path>
+                    </svg>
+                    Nueva trayectoria
+                </button>
+            </div>
+        </header>
+
+        <!-- Contenido Principal -->
+        <div class="main-grid">
+            <!-- Columna Izquierda: Gráfico, Leyenda y Métricas -->
+            <section class="card">
+                <div class="chart-header">
+                    <h2 class="chart-title">Evolución de la Población S(t)</h2>
+                    <span style="font-size: 0.78rem; color: var(--text-light);" id="time-badge">Horizonte: T = 5 días</span>
+                </div>
+
+                <div class="canvas-wrapper" id="canvas-wrapper">
+                    <canvas id="gbm-canvas"></canvas>
+                </div>
+
+                <!-- Leyenda debajo del gráfico -->
+                <div class="legend-bar">
+                    <span class="legend-item">
+                        <span class="line-sample line-solid-blue"></span>
+                        Trayectoria simulada S(t)
+                    </span>
+                    <span class="legend-item">
+                        <span class="line-sample line-dash-gray"></span>
+                        Media teórica E[S(t)]
+                    </span>
+                    <span class="legend-item">
+                        <span class="line-sample line-dash-teal"></span>
+                        Mediana teórica (corrección Itô)
+                    </span>
+                    <span class="legend-item">
+                        <span class="line-sample line-dot-rose"></span>
+                        Envolventes ±1σ (68%)
+                    </span>
+                    <span class="legend-item" id="legend-abm" style="display: none;">
+                        <span class="line-sample line-dash-purple"></span>
+                        Browniano Aritmético equivalente
+                    </span>
+                </div>
+
+                <!-- Panel compacto de métricas en tiempo real en t = T -->
+                <div class="metrics-grid">
+                    <div class="metric-box">
+                        <div class="metric-label">Valor final S(T)</div>
+                        <div class="metric-value val-blue" id="metric-final">100.0</div>
+                    </div>
+                    <div class="metric-box">
+                        <div class="metric-label">Media esperada E[S(T)]</div>
+                        <div class="metric-value val-gray" id="metric-mean">349.0</div>
+                    </div>
+                    <div class="metric-box">
+                        <div class="metric-label">Mediana teórica (t=T)</div>
+                        <div class="metric-value val-teal" id="metric-median">278.7</div>
+                    </div>
+                    <div class="metric-box">
+                        <div class="metric-label">Banda 68% en t=T</div>
+                        <div class="metric-value val-rose" id="metric-band">[142 – 545]</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Columna Derecha: Controles Interactivos -->
+            <aside class="card controls-panel">
+                <div class="panel-heading">
+                    <span>Parámetros del Cultivo</span>
+                    <button type="button" class="reset-link" id="btn-reset">Restablecer</button>
+                </div>
+
+                <!-- 1. Población inicial S(0) -->
+                <div class="control-group">
+                    <div class="control-label-row">
+                        <label class="control-name" for="slider-s0">Población inicial S(0)</label>
+                        <span class="control-val" id="val-s0">100</span>
+                    </div>
+                    <input type="range" id="slider-s0" min="10" max="500" step="10" value="100">
+                    <span class="control-hint">Número inicial de bacterias en t = 0.</span>
+                </div>
+
+                <!-- 2. Tasa de crecimiento esperado (mu) -->
+                <div class="control-group">
+                    <div class="control-label-row">
+                        <label class="control-name" for="slider-mu">Crecimiento esperado (μ)</label>
+                        <span class="control-val" id="val-mu" style="color: var(--teal);">25%</span>
+                    </div>
+                    <input type="range" id="slider-mu" min="-0.50" max="0.80" step="0.05" value="0.25">
+                    <span class="control-hint">Tasa porcentual promedio de reproducción por período.</span>
+                </div>
+
+                <!-- 3. Volatilidad ambiental (sigma) -->
+                <div class="control-group">
+                    <div class="control-label-row">
+                        <label class="control-name" for="slider-sigma">Volatilidad ambiental (σ)</label>
+                        <span class="control-val" id="val-sigma" style="color: var(--amber);">30%</span>
+                    </div>
+                    <input type="range" id="slider-sigma" min="0.00" max="1.00" step="0.05" value="0.30">
+                    <span class="control-hint">Incertidumbre del entorno (temperatura, nutrientes).</span>
+                </div>
+
+                <!-- 4. Horizonte de tiempo T -->
+                <div class="control-group">
+                    <div class="control-label-row">
+                        <label class="control-name" for="slider-T">Horizonte de tiempo (T)</label>
+                        <span class="control-val" id="val-T">5 días</span>
+                    </div>
+                    <input type="range" id="slider-T" min="1" max="10" step="1" value="5">
+                    <span class="control-hint">Duración total de la observación.</span>
+                </div>
+
+                <!-- 6. Checkbox 15 escenarios paralelos -->
+                <label class="toggle-card" for="chk-scenarios">
+                    <input type="checkbox" id="chk-scenarios" checked>
+                    <span>
+                        <span class="toggle-title">Mostrar 15 escenarios paralelos</span>
+                        <span class="toggle-desc">Visualiza la asimetría log-normal: pocas colonias disparadas arriba y la mayoría cerca de la mediana.</span>
+                    </span>
+                </label>
+
+                <!-- 7. Checkbox Comparar con Browniano Aritmético -->
+                <label class="toggle-card" for="chk-compare">
+                    <input type="checkbox" id="chk-compare">
+                    <span>
+                        <span class="toggle-title">Comparar con Browniano Aritmético</span>
+                        <span class="toggle-desc">Superpone X(t) = S(0) + μ·S(0)t + σ·S(0)W(t). Sube σ al 60%+ para ver cómo el aritmético cruza debajo de 0.</span>
+                    </span>
+                </label>
+
+                <div class="info-callout">
+                    <strong>¿Por qué la mediana es menor que la media?</strong> Por el término de Itô (<em>−σ²/2</em>): las caídas porcentuales pesan más en la trayectoria típica que las subidas, mientras unos pocos escenarios extremos empujan el promedio hacia arriba.
+                </div>
+            </aside>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            const canvas = document.getElementById('gbm-canvas');
+            const ctx = canvas.getContext('2d');
+            const wrapper = document.getElementById('canvas-wrapper');
+
+            // Controles
+            const sliderS0 = document.getElementById('slider-s0');
+            const sliderMu = document.getElementById('slider-mu');
+            const sliderSigma = document.getElementById('slider-sigma');
+            const sliderT = document.getElementById('slider-T');
+            const chkScenarios = document.getElementById('chk-scenarios');
+            const chkCompare = document.getElementById('chk-compare');
+            const btnRegenerate = document.getElementById('btn-regenerate');
+            const btnReset = document.getElementById('btn-reset');
+
+            // Etiquetas dinámicas
+            const valS0 = document.getElementById('val-s0');
+            const valMu = document.getElementById('val-mu');
+            const valSigma = document.getElementById('val-sigma');
+            const valT = document.getElementById('val-T');
+            const timeBadge = document.getElementById('time-badge');
+            const liveFormula = document.getElementById('live-formula');
+            const legendAbm = document.getElementById('legend-abm');
+
+            // Métricas
+            const metricFinal = document.getElementById('metric-final');
+            const metricMean = document.getElementById('metric-mean');
+            const metricMedian = document.getElementById('metric-median');
+            const metricBand = document.getElementById('metric-band');
+
+            // Resolución temporal fija de alta nitidez
+            const STEPS = 300;
+            const NUM_SCENARIOS = 15;
+
+            // Almacenamos incrementos normales estándar Z ~ N(0,1) para mantener
+            // la misma realización aleatoria al deslizar los parámetros
+            let mainZ = [];
+            let parallelZ = [];
+
+            // Generador Gaussiano estándar (Box-Muller)
+            function randn() {
+                let u = 0, v = 0;
+                while (u === 0) u = Math.random();
+                while (v === 0) v = Math.random();
+                return Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
+            }
+
+            function regenerateNoise() {
+                mainZ = new Array(STEPS);
+                for (let i = 0; i < STEPS; i++) {
+                    mainZ[i] = randn();
+                }
+
+                parallelZ = [];
+                for (let s = 0; s < NUM_SCENARIOS; s++) {
+                    const arr = new Array(STEPS);
+                    for (let i = 0; i < STEPS; i++) {
+                        arr[i] = randn();
+                    }
+                    parallelZ.push(arr);
+                }
+            }
+
+            // Construye trayectoria MBG y MBA equivalente usando los mismos shocks Z
+            function simulatePaths(zArray, s0, mu, sigma, T) {
+                const dt = T / STEPS;
+                const sqrtDt = Math.sqrt(dt);
+                const driftGbm = mu - 0.5 * sigma * sigma;
+
+                const gbm = new Array(STEPS + 1);
+                const abm = new Array(STEPS + 1);
+
+                let w = 0;
+                gbm[0] = { t: 0, y: s0 };
+                abm[0] = { t: 0, y: s0 };
+
+                for (let i = 0; i < STEPS; i++) {
+                    w += sqrtDt * zArray[i];
+                    const t = (i + 1) * dt;
+                    const sVal = s0 * Math.exp(driftGbm * t + sigma * w);
+                    const xVal = s0 + (mu * s0) * t + (sigma * s0) * w;
+
+                    gbm[i + 1] = { t, y: sVal };
+                    abm[i + 1] = { t, y: xVal };
+                }
+
+                return { gbm, abm };
+            }
+
+            function formatNumber(num) {
+                if (Math.abs(num) >= 10000) return num.toFixed(0);
+                if (Math.abs(num) >= 100) return num.toFixed(1);
+                return num.toFixed(2);
+            }
+
+            function updateLabelsAndMetrics(s0, mu, sigma, T, finalVal) {
+                const muPct = Math.round(mu * 100);
+                const sigmaPct = Math.round(sigma * 100);
+                const muSign = muPct >= 0 ? '+' : '';
+
+                valS0.textContent = `${s0}`;
+                valMu.textContent = `${muSign}${muPct}%`;
+                valSigma.textContent = `${sigmaPct}%`;
+                valT.textContent = `${T} ${T === 1 ? 'día' : 'días'}`;
+                timeBadge.textContent = `Horizonte: T = ${T} ${T === 1 ? 'día' : 'días'}`;
+
+                liveFormula.textContent = `S(t) = ${s0} · exp((${mu.toFixed(2)} − 0.5·${sigma.toFixed(2)}²)·t + ${sigma.toFixed(2)}·W(t))`;
+
+                // Cálculos teóricos en t = T
+                const meanT = s0 * Math.exp(mu * T);
+                const medianT = s0 * Math.exp((mu - 0.5 * sigma * sigma) * T);
+                const bandLow = s0 * Math.exp((mu - 0.5 * sigma * sigma) * T - sigma * Math.sqrt(T));
+                const bandHigh = s0 * Math.exp((mu - 0.5 * sigma * sigma) * T + sigma * Math.sqrt(T));
+
+                metricFinal.textContent = formatNumber(finalVal);
+                metricMean.textContent = formatNumber(meanT);
+                metricMedian.textContent = formatNumber(medianT);
+                metricBand.textContent = `[${formatNumber(bandLow)} – ${formatNumber(bandHigh)}]`;
+
+                legendAbm.style.display = chkCompare.checked ? 'inline-flex' : 'none';
+            }
+
+            function resizeCanvas() {
+                const rect = wrapper.getBoundingClientRect();
+                const dpr = window.devicePixelRatio || 1;
+                canvas.width = rect.width * dpr;
+                canvas.height = rect.height * dpr;
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                return { width: rect.width, height: rect.height };
+            }
+
+            function draw() {
+                const { width, height } = resizeCanvas();
+
+                const s0 = parseFloat(sliderS0.value);
+                const mu = parseFloat(sliderMu.value);
+                const sigma = parseFloat(sliderSigma.value);
+                const T = parseFloat(sliderT.value);
+                const showScenarios = chkScenarios.checked;
+                const showCompare = chkCompare.checked;
+
+                const mainSim = simulatePaths(mainZ, s0, mu, sigma, T);
+                const mainGbm = mainSim.gbm;
+                const mainAbm = mainSim.abm;
+                const finalVal = mainGbm[mainGbm.length - 1].y;
+
+                const extraSims = showScenarios
+                    ? parallelZ.map(z => simulatePaths(z, s0, mu, sigma, T).gbm)
+                    : [];
+
+                updateLabelsAndMetrics(s0, mu, sigma, T, finalVal);
+
+                // Calcular rango vertical (Y) adecuado
+                // Siempre incluimos Y = 0 para evidenciar el límite inferior
+                let minY = 0;
+                let maxY = s0 * 1.3;
+
+                // Considerar curvas teóricas (Media y banda superior +1.2 sigma)
+                const theoreticalMeanEnd = s0 * Math.exp(mu * T);
+                const theoreticalUpperEnd = s0 * Math.exp((mu - 0.5 * sigma * sigma) * T + 1.15 * sigma * Math.sqrt(T));
+                maxY = Math.max(maxY, theoreticalMeanEnd * 1.1, theoreticalUpperEnd * 1.05);
+
+                // Incluir puntos de la trayectoria principal
+                for (let pt of mainGbm) {
+                    if (pt.y > maxY) maxY = pt.y;
+                }
+
+                // Incluir escenarios paralelos sin dejar que un outlier extremo aplaste toda la gráfica
+                if (showScenarios) {
+                    for (let sim of extraSims) {
+                        for (let pt of sim) {
+                            if (pt.y > maxY && pt.y < theoreticalUpperEnd * 2.5) {
+                                maxY = pt.y;
+                            }
+                        }
+                    }
+                }
+
+                // Si la comparación con aritmético está activa, incluir sus mínimos/máximos (puede bajar de 0)
+                if (showCompare) {
+                    for (let pt of mainAbm) {
+                        if (pt.y < minY) minY = pt.y;
+                        if (pt.y > maxY) maxY = pt.y;
+                    }
+                }
+
+                // Margen superior e inferior
+                const spanY = (maxY - minY) || 1;
+                maxY += spanY * 0.08;
+                if (minY < 0) {
+                    minY -= spanY * 0.06;
+                }
+
+                // Márgenes del área de dibujo
+                const pad = { top: 24, right: 64, bottom: 34, left: 56 };
+                const plotW = width - pad.left - pad.right;
+                const plotH = height - pad.top - pad.bottom;
+
+                const toX = (t) => pad.left + (t / T) * plotW;
+                const toY = (val) => pad.top + plotH - ((val - minY) / (maxY - minY)) * plotH;
+
+                // Limpiar lienzo
+                ctx.clearRect(0, 0, width, height);
+
+                // Zona negativa sombreada sutilmente si minY < 0 (cuando se compara con aritmético)
+                const zeroY = toY(0);
+                if (minY < 0) {
+                    ctx.fillStyle = 'rgba(225, 29, 72, 0.04)';
+                    ctx.fillRect(pad.left, zeroY, plotW, height - pad.bottom - zeroY);
+                }
+
+                // 1. Cuadrícula y etiquetas de ejes
+                ctx.font = '11px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+                ctx.strokeStyle = '#e2e8f0';
+                ctx.lineWidth = 1;
+
+                // Eje Y
+                const yTicks = 5;
+                ctx.textAlign = 'right';
+                ctx.textBaseline = 'middle';
+                ctx.fillStyle = '#64748b';
+                for (let i = 0; i <= yTicks; i++) {
+                    const val = minY + (i / yTicks) * (maxY - minY);
+                    const y = toY(val);
+                    ctx.beginPath();
+                    ctx.moveTo(pad.left, y);
+                    ctx.lineTo(width - pad.right, y);
+                    ctx.stroke();
+
+                    ctx.fillText(Math.round(val).toString(), pad.left - 8, y);
+                }
+
+                // Eje X
+                const xTicks = Math.min(T, 5);
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'top';
+                for (let i = 0; i <= xTicks; i++) {
+                    const tVal = (i / xTicks) * T;
+                    const x = toX(tVal);
+                    ctx.beginPath();
+                    ctx.moveTo(x, pad.top);
+                    ctx.lineTo(x, height - pad.bottom);
+                    ctx.stroke();
+
+                    ctx.fillText(`${tVal.toFixed(1).replace(/\.0$/, '')}d`, x, height - pad.bottom + 8);
+                }
+
+                // 2. Línea base Y = 0 bien marcada
+                ctx.save();
+                ctx.strokeStyle = '#334155';
+                ctx.lineWidth = 1.6;
+                ctx.beginPath();
+                ctx.moveTo(pad.left, zeroY);
+                ctx.lineTo(width - pad.right, zeroY);
+                ctx.stroke();
+
+                ctx.fillStyle = '#334155';
+                ctx.font = 'bold 10px sans-serif';
+                ctx.textAlign = 'left';
+                ctx.textBaseline = 'bottom';
+                ctx.fillText('Y = 0 (Límite inferior)', pad.left + 6, zeroY - 4);
+                ctx.restore();
+
+                // 3. Envolventes log-normales de ±1 desviación estándar en el exponente
+                if (sigma > 0) {
+                    const envPoints = 120;
+                    const drift = mu - 0.5 * sigma * sigma;
+
+                    // Relleno suave entre envolvente superior e inferior
+                    ctx.save();
+                    ctx.beginPath();
+                    for (let i = 0; i <= envPoints; i++) {
+                        const t = (i / envPoints) * T;
+                        const upper = s0 * Math.exp(drift * t + sigma * Math.sqrt(t));
+                        const x = toX(t);
+                        const y = toY(upper);
+                        if (i === 0) ctx.moveTo(x, y);
+                        else ctx.lineTo(x, y);
+                    }
+                    for (let i = envPoints; i >= 0; i--) {
+                        const t = (i / envPoints) * T;
+                        const lower = s0 * Math.exp(drift * t - sigma * Math.sqrt(t));
+                        const x = toX(t);
+                        const y = toY(lower);
+                        ctx.lineTo(x, y);
+                    }
+                    ctx.closePath();
+                    ctx.fillStyle = 'rgba(225, 29, 72, 0.06)';
+                    ctx.fill();
+
+                    // Curvas punteadas roja/naranja
+                    ctx.strokeStyle = 'rgba(225, 29, 72, 0.75)';
+                    ctx.lineWidth = 1.5;
+                    ctx.setLineDash([3, 4]);
+
+                    // Banda superior (+1 sigma)
+                    ctx.beginPath();
+                    for (let i = 0; i <= envPoints; i++) {
+                        const t = (i / envPoints) * T;
+                        const upper = s0 * Math.exp(drift * t + sigma * Math.sqrt(t));
+                        const x = toX(t);
+                        const y = toY(upper);
+                        if (i === 0) ctx.moveTo(x, y);
+                        else ctx.lineTo(x, y);
+                    }
+                    ctx.stroke();
+
+                    // Banda inferior (-1 sigma)
+                    ctx.beginPath();
+                    for (let i = 0; i <= envPoints; i++) {
+                        const t = (i / envPoints) * T;
+                        const lower = s0 * Math.exp(drift * t - sigma * Math.sqrt(t));
+                        const x = toX(t);
+                        const y = toY(lower);
+                        if (i === 0) ctx.moveTo(x, y);
+                        else ctx.lineTo(x, y);
+                    }
+                    ctx.stroke();
+                    ctx.restore();
+                }
+
+                // 4. Escenarios paralelos (15 trayectorias semitransparentes)
+                if (showScenarios && sigma > 0) {
+                    ctx.save();
+                    ctx.strokeStyle = 'rgba(37, 99, 235, 0.18)';
+                    ctx.lineWidth = 1.1;
+                    for (const sim of extraSims) {
+                        ctx.beginPath();
+                        for (let i = 0; i < sim.length; i++) {
+                            const x = toX(sim[i].t);
+                            const y = toY(sim[i].y);
+                            if (i === 0) ctx.moveTo(x, y);
+                            else ctx.lineTo(x, y);
+                        }
+                        ctx.stroke();
+                    }
+                    ctx.restore();
+                }
+
+                // 5. Curva de la Media teórica E[S(t)] = S(0)*exp(mu*t) (línea gris discontinua)
+                const curveSteps = 100;
+                ctx.save();
+                ctx.strokeStyle = '#64748b';
+                ctx.lineWidth = 1.8;
+                ctx.setLineDash([6, 4]);
+                ctx.beginPath();
+                for (let i = 0; i <= curveSteps; i++) {
+                    const t = (i / curveSteps) * T;
+                    const meanVal = s0 * Math.exp(mu * t);
+                    const x = toX(t);
+                    const y = toY(meanVal);
+                    if (i === 0) ctx.moveTo(x, y);
+                    else ctx.lineTo(x, y);
+                }
+                ctx.stroke();
+                ctx.restore();
+
+                // 6. Curva de la Mediana teórica S(0)*exp((mu - 0.5*sigma^2)*t) (línea teal discontinua)
+                if (sigma > 0) {
+                    ctx.save();
+                    ctx.strokeStyle = '#0d9488';
+                    ctx.lineWidth = 2;
+                    ctx.setLineDash([5, 4]);
+                    ctx.beginPath();
+                    const drift = mu - 0.5 * sigma * sigma;
+                    for (let i = 0; i <= curveSteps; i++) {
+                        const t = (i / curveSteps) * T;
+                        const medVal = s0 * Math.exp(drift * t);
+                        const x = toX(t);
+                        const y = toY(medVal);
+                        if (i === 0) ctx.moveTo(x, y);
+                        else ctx.lineTo(x, y);
+                    }
+                    ctx.stroke();
+                    ctx.restore();
+                }
+
+                // 7. Comparación opcional con Browniano Aritmético equivalente
+                if (showCompare) {
+                    ctx.save();
+                    ctx.strokeStyle = '#7c3aed';
+                    ctx.lineWidth = 2;
+                    ctx.setLineDash([8, 4]);
+                    ctx.beginPath();
+                    for (let i = 0; i < mainAbm.length; i++) {
+                        const x = toX(mainAbm[i].t);
+                        const y = toY(mainAbm[i].y);
+                        if (i === 0) ctx.moveTo(x, y);
+                        else ctx.lineTo(x, y);
+                    }
+                    ctx.stroke();
+
+                    // Punto final del aritmético
+                    const lastAbm = mainAbm[mainAbm.length - 1];
+                    ctx.fillStyle = '#7c3aed';
+                    ctx.beginPath();
+                    ctx.arc(toX(T), toY(lastAbm.y), 4, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                }
+
+                // 8. Trayectoria principal simulada S(t) en azul vibrante
+                ctx.save();
+                ctx.strokeStyle = '#2563eb';
+                ctx.lineWidth = 2.4;
+                ctx.lineJoin = 'round';
+                ctx.beginPath();
+                for (let i = 0; i < mainGbm.length; i++) {
+                    const x = toX(mainGbm[i].t);
+                    const y = toY(mainGbm[i].y);
+                    if (i === 0) ctx.moveTo(x, y);
+                    else ctx.lineTo(x, y);
+                }
+                ctx.stroke();
+                ctx.restore();
+
+                // Punto inicial
+                ctx.fillStyle = '#1e40af';
+                ctx.beginPath();
+                ctx.arc(toX(0), toY(s0), 4, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Punto final destacado y etiqueta de su valor final
+                const endX = toX(T);
+                const endY = toY(finalVal);
+
+                ctx.save();
+                ctx.fillStyle = '#2563eb';
+                ctx.beginPath();
+                ctx.arc(endX, endY, 5.5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+
+                // Etiqueta junto al punto final
+                const labelText = formatNumber(finalVal);
+                ctx.font = 'bold 12px ui-monospace, SFMono-Regular, Menlo, monospace';
+                const textW = ctx.measureText(labelText).width;
+                const boxW = textW + 10;
+                const boxH = 20;
+                const boxX = Math.min(endX + 8, width - boxW - 4);
+                const boxY = Math.max(pad.top, Math.min(endY - boxH / 2, height - pad.bottom - boxH));
+
+                ctx.fillStyle = '#2563eb';
+                ctx.beginPath();
+                ctx.roundRect(boxX, boxY, boxW, boxH, 5);
+                ctx.fill();
+
+                ctx.fillStyle = '#ffffff';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(labelText, boxX + boxW / 2, boxY + boxH / 2);
+                ctx.restore();
+            }
+
+            // Listeners de eventos
+            [sliderS0, sliderMu, sliderSigma, sliderT].forEach(el => {
+                el.addEventListener('input', draw);
+            });
+
+            chkScenarios.addEventListener('change', draw);
+            chkCompare.addEventListener('change', draw);
+
+            btnRegenerate.addEventListener('click', () => {
+                regenerateNoise();
+                draw();
+            });
+
+            btnReset.addEventListener('click', () => {
+                sliderS0.value = 100;
+                sliderMu.value = 0.25;
+                sliderSigma.value = 0.30;
+                sliderT.value = 5;
+                chkScenarios.checked = true;
+                chkCompare.checked = false;
+                regenerateNoise();
+                draw();
+            });
+
+            window.addEventListener('resize', draw);
+
+            // Inicializar
+            regenerateNoise();
+            draw();
+        })();
+    </script>
+</body>
+</html>
